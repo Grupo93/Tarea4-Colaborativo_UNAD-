@@ -1,79 +1,69 @@
 import datetime
 from abc import ABC, abstractmethod
 
-# --- 1. SISTEMA DE LOGS (Manejo de Archivos) ---
-def registrar_error(mensaje):
-    """Guarda los errores en un archivo log.txt sin detener el programa."""
-    with open("log_errores.txt", "a") as f:
-        fecha = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        f.write(f"[{fecha}] ERROR: {mensaje}\n")
-
-# --- 2. EXCEPCIONES PERSONALIZADAS ---
-class ReservaInvalidaError(Exception):
-    """Excepción para cuando un dato de la reserva no cumple los requisitos."""
+# 1. EXCEPCIONES PERSONALIZADAS (Requisito de la guía)
+class ErrorGestion(Exception):
+    """Clase base para excepciones del sistema."""
     pass
 
-# --- 3. CLASES ABSTRACTAS ---
-class Persona(ABC):
-    def __init__(self, id_persona, nombre):
-        self._id = id_persona  # Encapsulamiento
-        self._nombre = nombre
+class ReservaInvalidaError(ErrorGestion):
+    """Se lanza cuando los datos de la reserva no son correctos."""
+    pass
 
-    @abstractmethod
-    def mostrar_detalle(self):
-        pass
-
+# 2. CLASE ABSTRACTA (Requisito: Abstracción)
 class Servicio(ABC):
-    def __init__(self, nombre_servicio, precio_base):
-        self.nombre_servicio = nombre_servicio
+    def __init__(self, nombre, precio_base):
+        self.nombre = nombre
         self.precio_base = precio_base
 
     @abstractmethod
-    def calcular_costo(self, cantidad):
+    def calcular_costo(self,unidades):
         pass
 
-# --- 4. CLASES DERIVADAS (Implementación de Polimorfismo) ---
-class Cliente(Persona):
-    def __init__(self,id_persona, nombre):
-        # Usamos super() para heredar los atributos de persona
-        super().__init__(id_persona,nombre)
+# 3. HERENCIA Y POLIMORFISMO
+class ServicioHospedaje(Servicio):
+    def __init__(self,nombre,precio_base):
+        super().__init__(nombre,precio_base) 
         
-    def mostrar_detalle(self): 
-        return f"Cliente: (self_nombre) (ID:(self_id))"
+        
+    def calcular_costo(self, noches):
+        return self.precio_base * noches
 
-class ReservaDeSala(Servicio):
-    def calcular_costo(self, horas):
-        # Ejemplo de validación para lanzar excepción
-        if horas <= 0:
-            raise ReservaInvalidaError("La duración en horas debe ser mayor a cero.")
-        return self.precio_base * horas
+# 4. MANEJO DE LOGS (Requisito: Registro de eventos)
+def registrar_log(mensaje):
+    with open("log_sistema.txt", "a") as f:
+        fecha = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        f.write(f"[{fecha}] {mensaje}\n")
 
-# --- 5. LÓGICA PRINCIPAL CON TRY/EXCEPT ---
-def crear_reserva(cliente, servicio, cantidad):
+# 5. ESTRUCTURA PRINCIPAL CON MANEJO DE ERRORES (Try/Except/Finally)
+def ejecutar_sistema():
+    print("--- Sistema de Gestión Hotelera UNAD ---")
+    registrar_log("Inicio del sistema - Fase 4")
+    
     try:
-        print(f"Procesando reserva para: {cliente.mostrar_detalle()}")
-        total = servicio.calcular_costo(cantidad)
-        print(f"Reserva exitosa: {servicio.nombre_servicio} | Total a pagar: ${total}")
-    
+        # Ejemplo de lógica que puede fallar
+        noches = int(input("Ingrese número de noches: "))
+        if noches <= 0:
+            raise ReservaInvalidaError("El número de noches debe ser mayor a cero.")
+        
+        hospedaje = ServicioHospedaje("Habitación Suite", 150000)
+        total = hospedaje.calcular_costo(noches)
+        print(f"Total a pagar por {hospedaje.nombre}: ${total}")
+        registrar_log(f"Reserva exitosa: {total}")
+
+    except ValueError:
+        error_msg = "Error: Debe ingresar un número entero válido."
+        print(error_msg)
+        registrar_log(error_msg)
     except ReservaInvalidaError as e:
-        print(f"Error en la reserva: {e}")
-        registrar_error(str(e))
-    
+        print(f"Error de negocio: {e}")
+        registrar_log(f"Excepción controlada: {e}")
     except Exception as e:
-        print("Ocurrió un error inesperado. Revisa el log.")
-        registrar_error(f"Inesperado: {str(e)}")
-    
+        print(f"Error inesperado: {e}")
+        registrar_log(f"ERROR CRÍTICO: {e}")
     finally:
-        print("Fin de la operación.\n")
+        print("Proceso finalizado. Gracias por usar el sistema.")
+        registrar_log("Cierre de sesión.")
 
-# --- PRUEBA INICIAL ---
 if __name__ == "__main__":
-    # Crear objetos
-    cliente1 = Cliente("123", "David")
-    sala_juntas = ReservaDeSala("Sala de Juntas VIP", 50000)
-
-    # Simulación 1: Operación correcta
-    crear_reserva(cliente1, sala_juntas, 3)
-
-    # Simulación 2: Operación con error (para probar la excepción)
-    crear_reserva(cliente1, sala_juntas, -1)
+    ejecutar_sistema()
