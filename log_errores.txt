@@ -1,0 +1,2 @@
+[2026-05-10 13:40:40] ERROR: La duración en horas debe ser mayor a cero.
+[2026-05-10 13:40:49] ERROR: La duración en horas debe ser mayor a cero.

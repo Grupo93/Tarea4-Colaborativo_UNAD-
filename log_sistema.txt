@@ -1,0 +1,9 @@
+[2026-05-12 11:59:32] Inicio del sistema - Fase 4
+[2026-05-12 12:01:50] ERROR CRÍTICO: ServicioHospedaje() takes no arguments
+[2026-05-12 12:01:50] Cierre de sesión.
+[2026-05-12 12:04:15] Inicio del sistema - Fase 4
+[2026-05-12 12:04:24] ERROR CRÍTICO: ServicioHospedaje() takes no arguments
+[2026-05-12 12:04:24] Cierre de sesión.
+[2026-05-12 12:23:10] Inicio del sistema - Fase 4
+[2026-05-12 12:23:17] Reserva exitosa: 450000
+[2026-05-12 12:23:17] Cierre de sesión.
